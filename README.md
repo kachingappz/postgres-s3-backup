@@ -36,6 +36,7 @@ services:
 - `PASSPHRASE` is required, the backup is encrypted using GPG.
 - Run `docker exec <container name> sh backup.sh` to trigger a backup ad-hoc.
 - Backups older than `BACKUP_KEEP_DAYS` days are deleted from S3 after each run.
+- A failed backup is tried up to 3 times, 60 seconds apart. If all tries fail, the container exits non-zero (when `SCHEDULE` is not set). The S3 key needs `s3:DeleteObject` to remove truncated uploads.
 - Set `S3_ENDPOINT` if you're using a non-AWS S3-compatible storage provider.
 
 ## Restore
@@ -74,6 +75,14 @@ DOCKER_BUILDKIT=1 docker build --build-arg POSTGRES_VERSION=18 .
 cp template.env .env
 # fill out your secrets/params in .env
 docker compose up -d
+```
+
+## Run the tests
+
+The tests need `busybox`. Set `TEST_SHELL` to run them with another shell, for example `TEST_SHELL=bash`.
+
+```sh
+sh test/backup_test.sh
 ```
 
 # Acknowledgements
